@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# Publishes catalog.json on GitHub Pages (https://dotnomi.github.io/zenolith-plugin-catalog/catalog.json)
+# whenever main changes, which is where Zenolith reads it.
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}catalog.json
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build catalog.json
+        run: python3 -I tools/catalog.py build -o site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
